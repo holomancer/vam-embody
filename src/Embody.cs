@@ -191,10 +191,8 @@ public class Embody : MVRScript, IEmbody
                 }
             };
             RegisterUrl(_loadProfileWithPathUrlJSON);
-            // The trigger editor's "choose file" button calls Browse() on the url given here, and Browse() replaces that
-            // url's setCallbackFunction with the trigger editor's own. Sharing ProfilePathUrl here therefore broke
-            // ProfilePathUrl (and this action) until Embody was reloaded, so this action gets its own browse-only url
-            // and loads the profile directly.
+            // Browse() (the trigger editor's "choose file" button) replaces the url's setCallbackFunction, so sharing
+            // ProfilePathUrl here would break it. This url is only used for browsing.
             var loadProfileWithPathBrowseJSON = new JSONStorableUrl("LoadProfileWithPathBrowse", string.Empty, SaveFormat.SaveExt, SaveFormat.SaveFolder)
             {
                 allowFullComputerBrowse = false,
@@ -414,7 +412,6 @@ public class Embody : MVRScript, IEmbody
         Deactivate(true);
     }
 
-    // An explicit deactivation wins over a reload that is about to switch Embody back on.
     private void CancelPendingResume()
     {
         if (_pendingResume == null) return;
@@ -540,12 +537,9 @@ public class Embody : MVRScript, IEmbody
     }
 
     // Turns Embody off without restoring the pose, so it can be turned back on a frame later with new settings.
-    // Remembers the navigation rig snapshot (so exiting still returns the player to where they started) and whether
-    // the activation was manual (only a non-manual activation returns the player to a spawn point on exit).
     private ReloadState SuspendForReload()
     {
-        // Already suspended (a second reload in the same frame): take over the state captured by the first one, so
-        // this reload's own deactivation can't cancel it. The caller schedules the resume again.
+        // A second reload in the same frame keeps the state captured by the first one.
         if (!_active && _pendingResume != null)
         {
             var pending = _pendingResume;
@@ -558,8 +552,7 @@ public class Embody : MVRScript, IEmbody
         if (trackers != null) trackers.restorePoseAfterPossessJSON.val = false;
         Deactivate(false);
         if (trackers != null) trackers.restorePoseAfterPossessJSON.val = restorePoseAfterPossess;
-        // Keep Active reading true for the one-frame gap, so that setting it to false (a trigger, the toggle) still
-        // runs Deactivate() and cancels the resume instead of being ignored as "already false".
+        // Active stays true for the one-frame gap, so that setting it to false still calls Deactivate() and cancels the resume.
         activeJSON.valNoCallback = true;
         return state;
     }
@@ -570,8 +563,6 @@ public class Embody : MVRScript, IEmbody
         StartCoroutine(ResumeAfterReloadCo(state));
     }
 
-    // Switches Embody back on a frame after a reload, unless something deactivated it in the meantime (the Active
-    // toggle, a trigger, another Embody taking over), which cancels the pending resume.
     private IEnumerator ResumeAfterReloadCo(ReloadState state)
     {
         yield return 0;
@@ -668,8 +659,7 @@ public class Embody : MVRScript, IEmbody
         var profile = storage.ReadProfile(path);
         if (profile == null) return;
 
-        // Settings are applied on activation, so a profile is always loaded while inactive. If Embody was active,
-        // it is switched back on a frame later, the same way ReinitializeIfActive does it.
+        // Settings are only applied on activation.
         var reloadState = _active || _pendingResume != null ? SuspendForReload() : null;
 
         storage.ApplyProfile(profile, path);
@@ -680,7 +670,6 @@ public class Embody : MVRScript, IEmbody
             ScheduleResume(reloadState);
     }
 
-    // Runs silently on every init when there is no default profile; reports the outcome when the user asked for it.
     public void LoadFromDefaults(bool requestedByUser = false)
     {
         try
@@ -692,8 +681,7 @@ public class Embody : MVRScript, IEmbody
             }
             var profile = new Storage(_context).ReadProfile(SaveFormat.DefaultsPath);
             if (profile == null) return;
-            // Settings are applied on activation, so switch Embody off and back on around the load (no reset: the
-            // default profile only fills in values on top of the current ones).
+            // Settings are only applied on activation.
             var reloadState = _active || _pendingResume != null ? SuspendForReload() : null;
             RestoreFromJSONInternal(profile, true, false);
             if (reloadState != null) ScheduleResume(reloadState);

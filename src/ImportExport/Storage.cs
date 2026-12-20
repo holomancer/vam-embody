@@ -21,8 +21,7 @@ public class Storage
         SaveWithFeedback(jc, path, $"Embody: Saved profile '{path}'.", $"profile '{path}'");
     }
 
-    // VaM may ask the user to confirm overwriting a file, so the outcome is only known in these callbacks. VaM logs a
-    // failed write itself and still calls the confirm callback, so check the file was actually written.
+    // VaM calls the confirm callback even when the write failed, so check the file.
     private void SaveWithFeedback(JSONClass jc, string path, string savedMessage, string what)
     {
         var startedAt = DateTime.Now.AddSeconds(-2);
@@ -40,8 +39,7 @@ public class Storage
             e => SuperController.LogError($"Embody: Could not save the {what}: {e.Message}"));
     }
 
-    // Reads and validates a profile without touching anything, so a missing or invalid file leaves the current
-    // settings intact. Returns null (after logging why) when the file cannot be used. Expects a resolved path.
+    // Returns null, after logging why, when the file can't be used. Expects a resolved path.
     public JSONClass ReadProfile(string path)
     {
         if (string.IsNullOrEmpty(path)) return null;
@@ -90,8 +88,7 @@ public class Storage
         SuperController.LogMessage($"Embody: Loaded profile '{path}'.");
     }
 
-    // Makes typed paths forgiving: surrounding quotes (as Windows "Copy as path" adds) are removed, and a bare profile
-    // name such as "MyProfile" or "MyProfile.embodyprofile" means that profile in the default profiles folder.
+    // Accepts a quoted path (Windows "Copy as path") and a bare profile name from the default profiles folder.
     public static string ResolveProfilePath(string path)
     {
         if (path == null) return null;
