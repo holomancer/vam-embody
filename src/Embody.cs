@@ -435,8 +435,8 @@ public class Embody : MVRScript, IEmbody
                 storable.RestoreFromJSON(jc);
                 restored.Add(new KeyValuePair<JSONStorable, JSONClass>(storable, jc));
             }
-            // RestoreFromJSON unlinks a controller; VaM only puts the link back ("linkTo") in LateRestoreFromJSON. Like a scene
-            // load, link once every controller is back in place, so a link to another controller of this person keeps its offset.
+            // RestoreFromJSON unlinks the controller, and only LateRestoreFromJSON links it again. Every controller has to be
+            // back in place first, or a link between two of them gets the wrong offset.
             foreach (var r in restored)
                 r.Key.LateRestoreFromJSON(r.Value, true, true, true);
             foreach (var r in restored)
