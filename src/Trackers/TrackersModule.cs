@@ -267,8 +267,7 @@ public class TrackersModule : EmbodyModuleBase, ITrackersModule
         if (context.passenger.selectedJSON.val && motionControl.name == MotionControlNames.Head) return null;
         if (IsDrivenBySnug(motionControl.mappedControllerName))
         {
-            // Snug drives this hand. A hand controller mapped to its own hand is Snug's to drive; anything else mapped
-            // onto that hand would be overridden by Snug, so it is ignored.
+            // Snug would override anything else mapped onto this hand.
             if (!IsMappedToOwnHand(motionControl))
                 SuperController.LogError($"Embody: {motionControl.name} is mapped to {motionControl.mappedControllerName}, which Snug is driving, so this mapping is ignored.");
             return null;

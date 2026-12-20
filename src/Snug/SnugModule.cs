@@ -233,9 +233,8 @@ public class SnugModule : EmbodyModuleBase, ISnugModule
         }
     }
 
-    // Whether Snug takes this hand controller. Trackers uses the same check to leave Snug's hands alone.
-    // A hand controller mapped to another control (e.g. used as a hip tracker) is left to Trackers.
-    // Not a pure query: SyncMotionControl() can rebuild the motion control's child transforms, as EnableHand needs.
+    // Trackers uses this too, to leave Snug's hands alone.
+    // Not a pure query: SyncMotionControl() can rebuild the motion control's child transforms.
     public static bool CanDriveHand(MotionControllerWithCustomPossessPoint motionControl)
     {
         return motionControl.enabled
