@@ -20,7 +20,7 @@ public class EmbodyContext
     public IWizard wizard;
     public EmbodyScaleChangeReceiver scaleChangeReceiver;
 
-    // Trackers and Passenger replace VaM's own possession. Without them (e.g. Legacy Possession), Embody works alongside it.
+    // Trackers and Passenger replace VaM's own possession. Other modes, like Legacy Possession, work alongside it.
     // ReSharper disable once Unity.NoNullPropagation Unity.NoNullCoalescing
     public bool replacesVamPossession => (trackers?.selectedJSON?.val ?? false) || (passenger?.selectedJSON?.val ?? false);
 

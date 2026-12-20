@@ -292,7 +292,6 @@ public class Embody : MVRScript, IEmbody
 
         if (_context.replacesVamPossession)
         {
-            // Embody possesses the person itself, so VaM's own possession has to end.
             SuperController.singleton.ClearPossess();
 
             _restoreLeftHandEnabled = SuperController.singleton.commonHandModelControl.leftHandEnabled;

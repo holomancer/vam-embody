@@ -39,7 +39,7 @@ public class AutomationModule : EmbodyModuleBase, IAutomationModule
     public void Update()
     {
 #if(VAM_GT_1_20_77_0)
-        // VaM clears the selection when it enters a possess mode, so remember whether this atom was selected just before.
+        // VaM clears the selection when it enters a possess mode.
         if (!inVamPossessMode)
             _selectedBeforePossessMode = SuperController.singleton.GetSelectedAtom() == context.containingAtom;
 #endif
@@ -47,7 +47,6 @@ public class AutomationModule : EmbodyModuleBase, IAutomationModule
         if (context.embody.activeJSON.val)
         {
 #if(VAM_GT_1_20_77_0)
-            // Modes that work alongside VaM's possession (e.g. Legacy Possession) let VaM's possess mode carry on.
             if (inVamPossessMode && context.replacesVamPossession)
             {
                 SuperController.singleton.SelectModeOff();
@@ -66,8 +65,7 @@ public class AutomationModule : EmbodyModuleBase, IAutomationModule
             }
 
 #if(VAM_GT_1_20_77_0)
-            // Without Trackers or Passenger, Embody needs VaM's own possession, so let VaM's possess mode carry on.
-            // Embody then starts when VaM possesses the head (above).
+            // Otherwise Embody starts when VaM possesses the head (above).
             if (takeOverVamPossess.val && context.replacesVamPossession)
             {
                 if (inVamPossessMode)
@@ -92,8 +90,7 @@ public class AutomationModule : EmbodyModuleBase, IAutomationModule
 
         if (_activatedByVam && context.embody.activeJSON.val)
         {
-            // Turn off when the head possession ends. Passenger (or Trackers without the head) never possesses the head,
-            // so only react once it has been possessed since activating, or Embody turns off as soon as it starts.
+            // Passenger, and Trackers without the head, never possess the head, so wait until it has been possessed once.
             if (_headControl.possessed)
             {
                 _headPossessedSinceActivatedByVam = true;
