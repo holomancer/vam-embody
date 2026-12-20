@@ -82,10 +82,8 @@ public class Storage
         return jc;
     }
 
-    // A profile only holds the player's settings and the possession mode, and each module reads only those from it, so
-    // the scene's settings are left as they are. * settings missing from the file go back to their defaults; a **
-    // setting the scene set keeps the scene's value.
-    // With replaceSceneSettings, everything is reset and the file is also read as scene settings.
+    // A profile only changes the player's settings, and a ** value set by the scene stays.
+    // With replaceSceneSettings, everything is reset first and the whole file applies.
     public void ApplyProfile(JSONClass jc, string path, bool replaceSceneSettings)
     {
         if (replaceSceneSettings)

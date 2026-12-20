@@ -75,8 +75,7 @@ public class EmbodyContext
         this.embody = embody;
         containingAtom = plugin.containingAtom;
 
-        // These mirror the hand trackers' on/off for triggers. They are not saved, and restoring them would turn the hands
-        // back on (they have no saved value) before the trackers read their own setting.
+        // Not restorable: these have no saved value, so restoring them would turn the hands back on.
         leftHandToggle = new JSONStorableBool("Left Hand Enabled", true, val =>
         {
             trackers.leftHandMotionControl.enabled = val;

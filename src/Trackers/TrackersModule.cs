@@ -385,7 +385,7 @@ public class TrackersModule : EmbodyModuleBase, ITrackersModule
     {
         base.RestoreFromJSON(jc, fromProfile, fromScene);
 
-        // Older scenes saved with Use Profile off also hold the player's settings; they are ignored.
+        // Older scenes may also hold this.
         if (fromProfile)
             restorePoseAfterPossessJSON.RestoreFromJSON(jc);
 
@@ -393,7 +393,7 @@ public class TrackersModule : EmbodyModuleBase, ITrackersModule
         foreach (var motionControl in motionControls)
         {
             var hasEntry = motionControlsJSON.HasKey(motionControl.name);
-            // A profile without an entry for a tracker leaves it as it is; a scene without one doesn't set it.
+            // Without an entry, a profile leaves the tracker as it is and a scene doesn't set it.
             if (!hasEntry && !fromScene) continue;
             var motionControlJSON = hasEntry ? motionControlsJSON[motionControl.name].AsObject : new JSONClass();
             motionControl.RestoreFromJSON(motionControlJSON, fromProfile, fromScene);

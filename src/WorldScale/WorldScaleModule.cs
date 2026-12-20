@@ -28,7 +28,6 @@ public class WorldScaleModule : EmbodyModuleBase, IWorldScaleModule
     public JSONStorableFloat playerHeightJSON { get; } = new JSONStorableFloat("PlayerHeight", 1.7f, 0f, 2f, false);
     public JSONStorableFloat fixedWorldScaleJSON { get; } = new JSONStorableFloat("FixedWorldScale", 0, 0, 10, false);
 
-    // The method: the scene's when it sets one (e.g. None), otherwise the player's (marked **).
     private readonly SceneFirstSettings _sceneFirst = new SceneFirstSettings();
     private float _originalWorldScale;
     private bool _originalShowNavigationHologrid;
@@ -45,8 +44,7 @@ public class WorldScaleModule : EmbodyModuleBase, IWorldScaleModule
         _sceneFirst.Add(worldScaleMethodJSON);
     }
 
-    // Recording the player's height is calibration, not a choice for the scene, so the method it switches to is not
-    // marked as set by the scene.
+    // This is calibration, so the method doesn't count as set by the scene.
     public void UsePlayerHeight(float height)
     {
         playerHeightJSON.val = height;
@@ -188,7 +186,6 @@ public class WorldScaleModule : EmbodyModuleBase, IWorldScaleModule
         if (toScene)
             fixedWorldScaleJSON.StoreJSON(jc);
 
-        // The player's height is personal, so it is saved in profiles only.
         if (toProfile)
             playerHeightJSON.StoreJSON(jc);
     }
@@ -196,13 +193,12 @@ public class WorldScaleModule : EmbodyModuleBase, IWorldScaleModule
     public override void RestoreFromJSON(JSONClass jc, bool fromProfile, bool fromScene)
     {
         base.RestoreFromJSON(jc, fromProfile, fromScene);
-        // Older scenes kept the method with Use Profile off; one that saved a method still counts as setting it.
         _sceneFirst.RestoreFromJSON(jc, fromProfile, fromScene);
 
         if (fromScene)
             fixedWorldScaleJSON.RestoreFromJSON(jc);
 
-        // Older scenes saved with Use Profile off may also hold their creator's height; it is ignored.
+        // Older scenes may hold their creator's height.
         if (fromProfile)
             playerHeightJSON.RestoreFromJSON(jc);
     }

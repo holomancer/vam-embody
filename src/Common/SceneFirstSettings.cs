@@ -5,13 +5,12 @@ using System.Linq;
 using SimpleJSON;
 using UnityEngine;
 
-// Settings marked ** in the UI: the scene's value is used when the scene sets one, otherwise the player's value from
-// their profile. A profile saves what is on screen, like any other profile setting. A scene saves only the values the
-// scene set, so the player's own values are never saved into a scene.
+// Settings marked ** in the UI: the scene's value when the scene sets one, otherwise the player's, from their profile.
+// A scene only saves the values it set, so the player's own values never end up in it.
 public class SceneFirstSettings
 {
-    // A scene save lists the settings the scene sets, so a scene can also keep a default value on purpose. Older files
-    // have no list: a setting counts as set by the scene when the file holds a value other than the default.
+    // Lists the settings the scene set, so a scene can also keep a default value on purpose.
+    // In older files, which have no list, any non-default value counts as set.
     private const string SceneSetKey = "SceneSet";
 
     private abstract class Entry
@@ -25,12 +24,10 @@ public class SceneFirstSettings
         public abstract void WriteLive(JSONClass jc);
         public abstract void ApplyPlayer();
         public abstract void ResetPlayer();
-        // Called after any change: returns true when the live value is not the one last applied, i.e. the player
-        // changed it, and makes it the player's value too.
+        // Takes a changed live value as the player's. Returns whether it changed.
         public abstract bool CaptureIfChanged();
-        // Whether the live value differs from the one in place after the last load.
         public abstract bool DiffersFromLoaded();
-        // After loading: the live value, which linked settings may have adjusted, is the one applied and the one loaded.
+        // Reads the value back after loading, since linked settings may have adjusted it.
         public abstract void SyncApplied();
         public bool loadedSetByScene;
     }
@@ -126,7 +123,7 @@ public class SceneFirstSettings
         };
     }
 
-    // For a value without a storable; its setter must call Changed() when the player changes it.
+    // The next three are for values without a storable. Their setter must call Changed() when the player changes them.
     public void Add(string key, Func<bool> get, Action<bool> set, bool defaultVal)
     {
         Add(key, get, set, defaultVal,
@@ -135,7 +132,6 @@ public class SceneFirstSettings
             (a, b) => a == b);
     }
 
-    // For a value without a storable; its setter must call Changed() when the player changes it.
     public void Add(string key, Func<Vector3> get, Action<Vector3> set)
     {
         Add(key, get, set, Vector3.zero,
@@ -144,7 +140,6 @@ public class SceneFirstSettings
             (a, b) => a == b);
     }
 
-    // For a value without a storable; its setter must call Changed() when the player changes it.
     public void Add(string key, Func<KeyCode> get, Action<KeyCode> set)
     {
         Add(key, get, set, KeyCode.None,
@@ -170,9 +165,8 @@ public class SceneFirstSettings
         });
     }
 
-    // A change made in the scene (in the UI, a preset, a trigger). A value that ends up different from the one loaded is
-    // what the scene now uses, so it is saved with the scene; one that is changed and put back (e.g. by the wizard) is
-    // not. Either way it becomes the player's value too. Changes made while loading are ignored.
+    // A value only becomes the scene's when it ends up different from the one loaded, because the wizard changes
+    // some values and puts them back.
     public void Changed()
     {
         if (_applying) return;
@@ -183,8 +177,7 @@ public class SceneFirstSettings
         }
     }
 
-    // A change that is the player's own and not a choice for the scene (calibration, clearing personal data): it becomes
-    // the player's value and is not marked as set by the scene.
+    // For changes that are the player's and not the scene's, such as calibration.
     public void ChangeWithoutMarking(Action change)
     {
         _applying = true;

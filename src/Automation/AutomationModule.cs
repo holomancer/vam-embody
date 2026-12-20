@@ -31,7 +31,6 @@ public class AutomationModule : EmbodyModuleBase, IAutomationModule
     private FreeControllerV3 _headControl;
     private bool _activatedByVam;
     private KeyCode _toggleKey = KeyCode.None;
-    // The toggle key: the scene's key when it sets one, otherwise the player's (marked **).
     private readonly SceneFirstSettings _sceneFirst = new SceneFirstSettings();
 
     public override void InitStorables()
@@ -40,7 +39,7 @@ public class AutomationModule : EmbodyModuleBase, IAutomationModule
         _sceneFirst.Add("ToggleKey", () => _toggleKey, v => _toggleKey = v);
     }
 
-    // Puts the player's key back (e.g. after the wizard resets everything) without counting it as the scene's choice.
+    // Sets the key without counting it as the scene's choice.
     public void KeepToggleKey(KeyCode key)
     {
         _sceneFirst.ChangeWithoutMarking(() => _toggleKey = key);

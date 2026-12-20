@@ -9,7 +9,6 @@ public class MotionControllerWithCustomPossessPoint
     public Transform trackerPointTransform;
     public Transform controllerPointTransform;
     public Rigidbody controllerPointRB;
-    // On/off is a scene-first (**) setting: the scene's value when the scene sets one, otherwise the player's.
     public readonly SceneFirstSettings sceneFirst = new SceneFirstSettings();
     private bool _enabled = true;
     public bool enabled
@@ -194,7 +193,7 @@ public class MotionControllerWithCustomPossessPoint
         };
     }
 
-    // The tracker's other settings describe the player's hardware, so they are saved in and read from profiles only.
+    // The other settings describe the player's hardware, so only profiles hold them.
     public JSONClass GetJSON(bool toProfile, bool toScene)
     {
         var jc = new JSONClass();

@@ -48,8 +48,7 @@ public class HideGeometryModule : EmbodyModuleBase, IHideGeometryModule
         new JSONStorableBool("Tear", true),
     };
 
-    // Whether and what to hide: the scene's choice when it makes one, otherwise the player's (marked **). This includes
-    // the module's own selection, so the base class's handling of it is not used.
+    // Also holds the module's own selection, so the methods below don't call the base class.
     private readonly SceneFirstSettings _sceneFirst = new SceneFirstSettings();
 
     private readonly List<IHandler> _handlers = new List<IHandler>();

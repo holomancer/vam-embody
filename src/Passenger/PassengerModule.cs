@@ -59,7 +59,6 @@ public class PassengerModule : EmbodyModuleBase, IPassengerModule
         set { _cameraCenterTarget.localEulerAngles = value; _sceneFirst.Changed(); }
     }
 
-    // Comfort and camera placement: the scene's values when it sets them, otherwise the player's (marked **).
     private readonly SceneFirstSettings _sceneFirst = new SceneFirstSettings();
 
     private Rigidbody _headControlRB;
@@ -392,9 +391,8 @@ public class PassengerModule : EmbodyModuleBase, IPassengerModule
         base.StoreJSON(jc, toProfile, toScene);
         _sceneFirst.StoreJSON(jc, toProfile, toScene);
 
-        // The rest belongs to the scene, so it is not part of a profile.
         if (!toScene) return;
-        // Older versions only read Exit On Menu Open from a scene with Use Profile off, which was its only * setting.
+        // Older versions only read Exit On Menu Open from a scene with Use Profile off.
         if (_sceneFirst.IsSetByScene(exitOnMenuOpen.name))
             jc["ImportDefaultsOnLoad"] = "false";
         lookAtJSON.StoreJSON(jc);
@@ -406,10 +404,9 @@ public class PassengerModule : EmbodyModuleBase, IPassengerModule
     public override void RestoreFromJSON(JSONClass jc, bool fromProfile, bool fromScene)
     {
         base.RestoreFromJSON(jc, fromProfile, fromScene);
-        // Older scenes kept Exit On Menu Open with Use Profile off; a scene that turned it off still counts as setting it.
         _sceneFirst.RestoreFromJSON(jc, fromProfile, fromScene);
 
-        // The rest belongs to the scene; older profiles also hold it, so it is ignored when loading a profile.
+        // Older profiles also hold the rest, but it belongs to the scene.
         if (!fromScene) return;
         lookAtJSON.RestoreFromJSON(jc);
         lookAtWeightJSON.RestoreFromJSON(jc);

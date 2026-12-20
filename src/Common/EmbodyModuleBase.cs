@@ -67,8 +67,7 @@ public abstract class EmbodyModuleBase : MonoBehaviour, IEmbodyModule
         enabledJSON.valNoCallback = false;
     }
 
-    // Whether a profile picks this module, i.e. it is part of how the player possesses (World Scale, Trackers, Snug,
-    // Passenger). The scene still picks it on scene load; other modules are picked by the scene only.
+    // Whether a profile can select this module. Otherwise only the scene does.
     protected virtual bool selectedFromProfile => false;
 
     public virtual void StoreJSON(JSONClass jc, bool toProfile, bool toScene)

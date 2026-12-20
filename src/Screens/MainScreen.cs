@@ -81,7 +81,6 @@ Welcome to <b>Embody</b>! Since the plugin was applied on a non-person atom, onl
             if (module.storeId == WizardModule.Label) continue;
             if (module.storeId == DiagnosticsModule.Label) continue;
             var selectToggle = CreateToggle(module.selectedJSON, false);
-            // Hide Geometry's selection is a ** setting.
             selectToggle.label = module is IHideGeometryModule ? $"Select {module.label}**" : $"Select {module.label}";
             var label = module.label;
             CreateConfigButton(label, $"Configure {label}...");
