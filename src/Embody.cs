@@ -446,6 +446,7 @@ public class Embody : MVRScript, IEmbody
 
         if (_poseJSON != null && _context.trackers?.restorePoseAfterPossessJSON.val == true)
         {
+            var restored = new List<KeyValuePair<JSONStorable, JSONClass>>();
             foreach (var storableJSON in _poseJSON.Childs)
             {
                 var storableId = storableJSON["id"].Value;
@@ -455,9 +456,19 @@ public class Embody : MVRScript, IEmbody
                 var controller = storable as FreeControllerV3;
                 // NOTE: We use startedPossess to notify users of this (e.g. Timeline) that this is not a recordable movement
                 if (controller != null) controller.startedPossess = true;
+                var jc = storableJSON.AsObject;
                 storable.PreRestore();
-                storable.RestoreFromJSON(storableJSON.AsObject);
-                storable.PostRestore();
+                storable.RestoreFromJSON(jc);
+                restored.Add(new KeyValuePair<JSONStorable, JSONClass>(storable, jc));
+            }
+            // RestoreFromJSON unlinks the controller, and only LateRestoreFromJSON links it again. Every controller has to be
+            // back in place first, or a link between two of them gets the wrong offset.
+            foreach (var r in restored)
+                r.Key.LateRestoreFromJSON(r.Value, true, true, true);
+            foreach (var r in restored)
+            {
+                r.Key.PostRestore();
+                var controller = r.Key as FreeControllerV3;
                 if (controller != null) controller.startedPossess = false;
             }
             _poseJSON = null;
