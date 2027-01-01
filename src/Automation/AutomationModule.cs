@@ -28,6 +28,10 @@ public class AutomationModule : EmbodyModuleBase, IAutomationModule
     }
 
     private bool headPossessedInVam => !ReferenceEquals(_headControl, null) && _headControl.possessed;
+    private bool _headPossessedSinceActivatedByVam;
+#if(VAM_GT_1_20_77_0)
+    private bool _selectedBeforePossessMode;
+#endif
     private FreeControllerV3 _headControl;
     private bool _activatedByVam;
     private KeyCode _toggleKey = KeyCode.None;
@@ -53,12 +57,16 @@ public class AutomationModule : EmbodyModuleBase, IAutomationModule
     [SuppressMessage("ReSharper", "RedundantJumpStatement")]
     public void Update()
     {
+#if(VAM_GT_1_20_77_0)
+        // VaM clears the selection when it enters a possess mode.
+        if (!inVamPossessMode)
+            _selectedBeforePossessMode = SuperController.singleton.GetSelectedAtom() == context.containingAtom;
+#endif
+
         if (context.embody.activeJSON.val)
         {
 #if(VAM_GT_1_20_77_0)
-            if (SuperController.singleton.currentSelectMode == SuperController.SelectMode.Possess
-                || SuperController.singleton.currentSelectMode == SuperController.SelectMode.PossessAndAlign
-                || SuperController.singleton.currentSelectMode == SuperController.SelectMode.TwoStagePossess)
+            if (inVamPossessMode && context.replacesVamPossession)
             {
                 SuperController.singleton.SelectModeOff();
                 context.embody.Deactivate();
@@ -76,13 +84,13 @@ public class AutomationModule : EmbodyModuleBase, IAutomationModule
             }
 
 #if(VAM_GT_1_20_77_0)
-            if (takeOverVamPossess.val)
+            // Otherwise Embody starts when VaM possesses the head (above).
+            if (takeOverVamPossess.val && context.replacesVamPossession)
             {
-                if (SuperController.singleton.currentSelectMode == SuperController.SelectMode.Possess
-                    || SuperController.singleton.currentSelectMode == SuperController.SelectMode.PossessAndAlign
-                    || SuperController.singleton.currentSelectMode == SuperController.SelectMode.TwoStagePossess)
+                if (inVamPossessMode)
                 {
-                    if (SuperController.singleton.GetSelectedAtom() == context.containingAtom)
+                    // The Take Over toggle is only offered on a Person.
+                    if (context.containingAtom.type == "Person" && (_selectedBeforePossessMode || SuperController.singleton.GetSelectedAtom() == context.containingAtom))
                     {
                         SuperController.singleton.SelectModeOff();
                         context.embody.ActivateManually();
@@ -99,10 +107,18 @@ public class AutomationModule : EmbodyModuleBase, IAutomationModule
             }
         }
 
-        if (_activatedByVam && context.embody.activeJSON.val && !_headControl.possessed)
+        if (_activatedByVam && context.embody.activeJSON.val)
         {
-            context.embody.Deactivate();
-            return;
+            // Passenger, and Trackers without the head, never possess the head, so wait until it has been possessed once.
+            if (_headControl.possessed)
+            {
+                _headPossessedSinceActivatedByVam = true;
+            }
+            else if (_headPossessedSinceActivatedByVam)
+            {
+                context.embody.Deactivate();
+                return;
+            }
         }
 
         if (Input.GetKeyDown(KeyCode.Escape) || toggleKey != KeyCode.None && Input.GetKeyDown(toggleKey))
@@ -111,6 +127,13 @@ public class AutomationModule : EmbodyModuleBase, IAutomationModule
             return;
         }
     }
+
+#if(VAM_GT_1_20_77_0)
+    private static bool inVamPossessMode =>
+        SuperController.singleton.currentSelectMode == SuperController.SelectMode.Possess
+        || SuperController.singleton.currentSelectMode == SuperController.SelectMode.PossessAndAlign
+        || SuperController.singleton.currentSelectMode == SuperController.SelectMode.TwoStagePossess;
+#endif
 
     public override void StoreJSON(JSONClass jc, bool toProfile, bool toScene)
     {
@@ -140,6 +163,7 @@ public class AutomationModule : EmbodyModuleBase, IAutomationModule
     public void Reset()
     {
         _activatedByVam = false;
+        _headPossessedSinceActivatedByVam = false;
     }
 
     public override void ResetToDefault()

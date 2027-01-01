@@ -308,10 +308,10 @@ public class Embody : MVRScript, IEmbody
         activeJSON.valNoCallback = true;
         _activatedManually = activatedManually;
 
-        SuperController.singleton.ClearPossess();
-
-        if ((_context.trackers?.selectedJSON?.val ?? false) || (_context.passenger?.selectedJSON?.val ?? false))
+        if (_context.replacesVamPossession)
         {
+            SuperController.singleton.ClearPossess();
+
             _restoreLeftHandEnabled = SuperController.singleton.commonHandModelControl.leftHandEnabled;
             SuperController.singleton.commonHandModelControl.leftHandEnabled = false;
             _restoreRightHandEnabled = SuperController.singleton.commonHandModelControl.rightHandEnabled;
